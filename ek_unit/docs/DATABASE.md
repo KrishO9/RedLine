@@ -2,7 +2,7 @@
 
 *As of 19 December 2026. The schema lives in [`engine.py`](../engine.py) (`SCHEMA`). How the system works: [DESIGN.md](DESIGN.md).*
 
-**Ten tables in one SQLite file (`data/ek.db`), with `cases` at the centre.** Every other table except `people` belongs to a case.
+**Eleven tables in one SQLite file (`data/ek.db`), with `cases` at the centre.** Every other table except `people` belongs to a case.
 
 ## 1. The map
 
@@ -16,6 +16,8 @@ erDiagram
     cases ||--o{ calls : "makes"
     cases ||--o{ jobs : "schedules"
     cases ||--o{ events : "logs"
+    cases ||--o{ notes : "remembers"
+    people |o--o{ notes : "is remembered by"
     people ||--o{ centre_replies : "centre gives"
     people ||--o{ slots : "centre offers"
     people ||--o{ case_donors : "donor considered"
@@ -56,6 +58,7 @@ erDiagram
         int centre_id PK, FK
         int available
         int held
+        real collect_from
         text hold_state
     }
     slots {
@@ -77,7 +80,7 @@ erDiagram
         int case_id FK
         int donor_id FK
         int slot_id FK
-        text code "4 digits"
+        text code "the PIN"
         text state
     }
     calls {
@@ -95,6 +98,13 @@ erDiagram
         int booking_id FK
         text kind
         real due
+    }
+    notes {
+        int id PK
+        int case_id FK
+        int person_id FK
+        text topic
+        text text
     }
     events {
         int id PK
@@ -135,10 +145,10 @@ The main path is shown. A case can be cancelled, or expire, from any open state.
 stateDiagram-v2
     [*] --> booked
     booked --> confirmed: still coming
-    booked --> arrived: code entered
-    confirmed --> arrived: code entered
+    booked --> arrived
+    confirmed --> arrived
     arrived --> accepted
-    accepted --> donated
+    accepted --> donated: PIN entered
     donated --> unit_ready: tests passed
     unit_ready --> issued
     booked --> no_show
@@ -233,7 +243,7 @@ Times are stored as seconds since 1970 (UTC) and shown in Indian time. Yes/no co
 |---|---|
 | `case_id`, `centre_id` | Which case and which centre |
 | `available` | Units they said they have |
-| `held`, `hold_until`, `hold_state` | Units kept aside, until when, and the status of the hold |
+| `held`, `collect_from`, `hold_until`, `hold_state` | Units kept aside, from when the family can collect them, until when they are kept, and the status of the hold |
 | `replied` | When they answered |
 
 ### `slots`: times a centre can take a donor
@@ -249,7 +259,7 @@ Times are stored as seconds since 1970 (UTC) and shown in Indian time. Yes/no co
 |---|---|
 | `case_id`, `donor_id`, `rank` | Who, and in what order they are called |
 | `state`, `why`, `note` | Progress, why they were chosen or skipped, latest reason |
-| `checked` | Passed all three health steps |
+| `checked` | Passed the health check |
 | `answers`, `step_at` | Health answers from the current call, and when the last step was saved. **Sensitive** |
 
 ### `bookings`: a donor with a time
@@ -257,7 +267,8 @@ Times are stored as seconds since 1970 (UTC) and shown in Indian time. Yes/no co
 | Column | Meaning |
 |---|---|
 | `id`, `case_id`, `donor_id`, `slot_id` | Who, for which case, and when |
-| `code` | Four digits the donor gives the centre on arrival |
+| `code` | The PIN: four digits the donor gives the centre after donating |
+| `pin_tries` | Wrong PINs entered so far. Five locks it until a person checks |
 | `state`, `note` | Progress, and the reason if it ended early |
 | `created`, `updated` | Times |
 
@@ -270,6 +281,7 @@ Times are stored as seconds since 1970 (UTC) and shown in Indian time. Yes/no co
 | `role`, `purpose`, `attempt` | Which agent, why, and which try |
 | `person_name`, `phone`, `line`, `script` | Who was called, and whether it was real |
 | `status`, `outcome` | Phone result, and what was achieved |
+| `direction` | `out` if we called them, `in` if they called us |
 | `brief` | What the agent was told before the call |
 | `transcript`, `summary`, `cost`, `execution_id` | Returned by Bolna. Transcripts are **sensitive** |
 | `created`, `not_before`, `ended` | Times. `not_before` delays retries |
@@ -280,6 +292,17 @@ Times are stored as seconds since 1970 (UTC) and shown in Indian time. Yes/no co
 |---|---|
 | `id`, `case_id`, `booking_id` | Which booking it is about |
 | `kind`, `due`, `state` | What to do, when, and whether it is done |
+
+### `notes`: what we remember about people
+
+| Column | Meaning |
+|---|---|
+| `id`, `case_id`, `call_id`, `created` | Where and when it was said |
+| `person_id` | The donor or centre. Empty for the family |
+| `topic` | `relation`, `patient_name`, `patient_age`, `ward`, `doctor`, `language`, `best_time`, `callback_number`, `visit_instructions`, `travel`, `worry` or `other` |
+| `text` | The detail. Can be **sensitive** |
+
+A donor's or centre's notes are used on their later calls, in any case. A family's notes stay with their case and are never passed to donors or centres. Only a centre's `visit_instructions` are passed on.
 
 ### `events`: the case history shown on the dashboard
 

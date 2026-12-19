@@ -43,11 +43,14 @@ class Directory:
     def __init__(self, data=None):
         if data is None:
             with open(PATH if os.path.exists(PATH) else SEED) as f: data = json.load(f)
-        self.hospitals, self.places = data["hospitals"], data["places"]
+        self.hospitals, self.places = data["hospitals"], data["places"]; self.known = {}
     def get(self, id): return next((h for h in self.hospitals if h["id"] == id), None)
     def area(self, text):
         t = " ".join(words(text))
         if not t: return None
+        if t not in self.known: self.known[t] = self._area(t)
+        return self.known[t]
+    def _area(self, t):
         best = max(self.places, key=lambda p: close(t, " ".join(words(p["name"]))), default=None)
         return best if best and close(t, " ".join(words(best["name"]))) >= 0.8 else None
     def search(self, name, area, limit=3):

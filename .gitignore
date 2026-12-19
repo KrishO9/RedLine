@@ -10,3 +10,5 @@ ek_unit/plan-for-review.md
 ek_unit/archive
 ek_unit/pitch_deck.html
 .DS_Store
+# private: names of testers
+TEST_PLAN.md

@@ -47,7 +47,7 @@ Open <http://localhost:8787>. The terminal should say `real calls: off`.
 2. Tick **Also simulate the centre staff** to watch it finish by itself in about two minutes. Leave it unticked to play the blood centre yourself.
 3. Choose **Start** and watch the steps.
 
-**Playing the blood centre:** when a donor is booked, choose **Open centre page**, enter the 4-digit code shown on the dashboard under **Donation proof**, then press each button through to **Unit issued**.
+**Playing the blood centre:** when a donor is booked, choose **Open centre page**, press each button in turn. To finish the donation, enter the 4-digit PIN shown on the dashboard under **Donation proof**. Continue to **Unit issued**.
 
 ## Part 2: real phone calls
 
@@ -87,7 +87,7 @@ Stop the server with Ctrl+C, then:
 .venv/bin/python server.py --public-url https://YOUR-ADDRESS --allow-calls --call-limit 5
 ```
 
-This creates or updates the four agents in your Bolna account. The terminal should say `real calls: ON`.
+This creates or updates the five agents in your Bolna account. The terminal should say `real calls: ON`.
 
 ### 5. Choose who gets called
 
@@ -97,17 +97,27 @@ This creates or updates the four agents in your Bolna account. The terminal shou
 
 **If one person plays every role,** add `--max-calls 1` so calls come one at a time.
 
-**To test only the donor call** (macOS, with ngrok's log saved where the script looks):
+**To test on one phone** (macOS, with ngrok's log saved where the script looks):
 
 ```bash
 ngrok http 8787 --log=stdout --log-format=json > data/ngrok.log
 # in another terminal:
-./donor_test.sh +91XXXXXXXXXX 2
+./real_test.sh donor +91XXXXXXXXXX 2   # only the donor rings you
+./real_test.sh full +91XXXXXXXXXX 7    # you play the family, a blood centre and the donor
 ```
+
+In `full` mode, say the blood group is O positive, or the donor Meera will not be called. Afterwards, `.venv/bin/python call_report.py` scores each call for repeats, stray sounds and reply time.
 
 The last number is the most calls it may place. The script sets aside your current database and starts a fresh one.
 
-### 6. When you finish
+### 6. Let families call you (optional)
+
+1. In Bolna, open **My Numbers**, choose **Buy Phone Number**, then **India**. It costs $5 a month from your wallet. The ID check with Vobiz takes about 5 minutes and needs your PAN plus Aadhaar or GST.
+2. Start the server as in step 4. It connects the number by itself and prints `Families can call +91...`.
+
+Our agent answers only while the server and ngrok are running.
+
+### 7. When you finish
 
 Stop the server and ngrok with Ctrl+C. Started again without `--allow-calls`, the server cannot place calls.
 
@@ -130,7 +140,7 @@ Stop the server and ngrok with Ctrl+C. Started again without `--allow-calls`, th
 | `../.env` | Your Bolna key. **Private** |
 | `data/ek.db` | All cases, calls and transcripts. **Private** |
 | `data/secrets.json` | Tool secret and centre-page key, made on first start. **Private** |
-| `data/agents.json` | IDs of the four agents in your Bolna account |
+| `data/agents.json` | IDs of the five agents in your Bolna account |
 | `seed/hospitals.json` | Hospital list shipped with the project (OpenStreetMap contributors, ODbL) |
 
 **Sharing the project:** leave out `.env`, `data/` and `.venv/`. Each person uses their own Bolna account and gets their own `data/` folder.

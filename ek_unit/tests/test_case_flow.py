@@ -44,7 +44,7 @@ def test_intake_refuses_incomplete_and_corrects_after_confirm():
     e = silent(); case(e); run(e, 1); r = ref(e, "intake")
     assert not e.tool("confirm_request", {"call_ref": r})["ok"]
     assert not e.tool("save_request", {"call_ref": r, **REQ, "blood_group": "O", "needed_by": soon(e)})["ok"]
-    e.tool("save_request", {"call_ref": r, **REQ, "needed_by": soon(e)}); e.tool("choose_hospital", {"call_ref": r, "hospital_id": 1}); assert e.tool("confirm_request", {"call_ref": r})["ok"]
+    e.tool("save_request", {"call_ref": r, **REQ, "needed_by": soon(e)}); e.tool("choose_hospital", {"call_ref": r, "hospital_id": 1}); assert e.tool("confirm_request", {"call_ref": r, "blood_group_word": "orange"})["ok"]
     e.tool("save_request", {"call_ref": r, **REQ, "blood_group": "B negative", "needed_by": soon(e)})
     assert not get(e)["confirmed"] and get(e)["blood_group"] == "B-"
 def test_hospital_lookup_and_unlisted():
@@ -54,7 +54,7 @@ def test_hospital_lookup_and_unlisted():
     assert t("find_hospital", name="unknown", area="Bellandur")["hospitals"]
     assert not t("choose_hospital", hospital_id=99)["ok"] and not t("save_unlisted_hospital", name="hospital", area="Bellandur")["ok"]
     assert t("save_unlisted_hospital", name="Tiny Care", area="Bellandur")["ok"] and "Tiny Care" in get(e)["attention"]
-    assert t("choose_hospital", hospital_id=1)["ok"] and get(e)["hospital_check"] == "found" and t("confirm_request")["ok"]
+    assert t("choose_hospital", hospital_id=1)["ok"] and get(e)["hospital_check"] == "found" and t("confirm_request", blood_group_word="orange")["ok"]
 def test_tools_locked_to_call_and_role():
     e = silent(); case(e); run(e, 1); r = ref(e, "intake")
     assert not e.tool("book_slot", {"call_ref": r, "slot_id": 1})["ok"] and not e.tool("confirm_request", {"call_ref": "bad"})["ok"]
@@ -91,6 +91,6 @@ def test_no_donor_calls_at_night_unless_urgent():
     from datetime import datetime
     for hours, calls in ((40, 0), (9, 1)):
         e = silent(); e.pace = {**e.pace, "quiet": True}; e.now.t = datetime.now(simulate.IST).replace(hour=23, minute=0).timestamp()
-        case(e); run(e, 1); r = {"call_ref": ref(e, "intake")}; e.tool("save_request", {**r, **REQ, "needed_by": soon(e, hours)}); e.tool("choose_hospital", {**r, "hospital_id": 1}); e.tool("confirm_request", r); e.end_call(1, "completed"); run(e, 3)
+        case(e); run(e, 1); r = {"call_ref": ref(e, "intake")}; e.tool("save_request", {**r, **REQ, "needed_by": soon(e, hours)}); e.tool("choose_hospital", {**r, "hospital_id": 1}); e.tool("confirm_request", {**r, "blood_group_word": "orange"}); e.end_call(1, "completed"); run(e, 3)
         r = {"call_ref": ref(e, "centre")}; e.tool("record_stock", {"they_said": W, **r, "units_available": 0}); e.tool("offer_slots", {"they_said": W, **r, "times": soon(e, 8)}); e.end_call(2, "completed"); run(e, 3)
         assert len(e.q("SELECT * FROM calls WHERE role='donor'")) == calls

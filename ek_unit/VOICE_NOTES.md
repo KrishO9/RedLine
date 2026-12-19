@@ -37,6 +37,20 @@ If soft "yes" or "haan" gets missed: `vad_threshold` to 0.5, then noise cancella
 All health questions were asked and answered. Found and fixed, not yet heard: assumed the donor was a woman in Hindi; "जी।" filler when a tool was used without speaking.
 Still open: "one p m is better" in the middle of a Hindi call switched it to English; slower and dearer model.
 
+## Comparison on the same donor call, 19 December
+The user took both calls and preferred Soniox clearly.
+
+| | Old chain (5 calls) | OpenAI Realtime | Soniox + ElevenLabs |
+|---|---|---|---|
+| Real pause before a reply, typical | 1.6 s | 2.4 s | 1.8 s |
+| Worst silence | 3.1 s | 17.5 s, after the eligibility check | 2.6 s |
+| Asked the donor's blood group | never | yes | yes |
+| Hindi and English mixed | 2.5 to 3 s lost at each switch | written down as Korean, Turkish, Portuguese | heard well, no switching |
+| Cost per minute | 13 | 14 | 12 |
+
+Pauses are measured on the recordings, from the end of speech to the first sound. The log alone hides about a second.
+Fixed after it, not yet heard on a call: "नहीं लिया है?" questions, where "no" could mean either; a 20 s booking speech; a reply in English during a Hindi call; "12:54 AM" as a deadline; a breath ("उह") taken as an answer.
+
 ## Known limits
 - After its goodbye the agent stays on the line until the person speaks or 20 s pass. The engine has an `end_call` tool, but the public API drops the setting that turns it on. Worth asking the Bolna team at the event.
 - Other transcribers to try: Deepgram Flux multilingual, Soniox.

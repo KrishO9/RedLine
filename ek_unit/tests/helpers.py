@@ -31,5 +31,5 @@ def ref(e, role): return e.one("SELECT * FROM calls WHERE role=? ORDER BY id DES
 REQ = dict(blood_group="O+", component="SDP", units=1, contact_name="A", has_doctor_request="yes")
 def soon(e, h=30): return simulate.iso(e.now() + h * 3600)
 def to_donor(e):
-    case(e); run(e, 1); e.tool("save_request", {"call_ref": ref(e, "intake"), **REQ, "needed_by": soon(e)}); e.tool("choose_hospital", {"call_ref": ref(e, "intake"), "hospital_id": 1}); e.tool("confirm_request", {"call_ref": ref(e, "intake")}); e.end_call(1, "completed"); run(e, 3)
+    case(e); run(e, 1); e.tool("save_request", {"call_ref": ref(e, "intake"), **REQ, "needed_by": soon(e)}); e.tool("choose_hospital", {"call_ref": ref(e, "intake"), "hospital_id": 1}); e.tool("confirm_request", {"call_ref": ref(e, "intake"), "blood_group_word": "orange"}); e.end_call(1, "completed"); run(e, 3)
     r = ref(e, "centre"); e.tool("record_stock", {"they_said": W, "call_ref": r, "units_available": 0}); e.tool("offer_slots", {"they_said": W, "call_ref": r, "times": soon(e, 3)}); e.end_call(2, "completed"); run(e, 2)

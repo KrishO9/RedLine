@@ -14,7 +14,7 @@ A family that needs platelets usually gets a list of phone numbers, not an answe
 
 Sources and the official donor rules are in [RESEARCH.md](../RESEARCH.md).
 
-**First version:** platelets only (SDP and RDP), Bengaluru only, English and Hindi.
+**First version:** platelets only (SDP and RDP), Bengaluru only. Calls can mix English with Hindi, Kannada, Tamil, Telugu, Malayalam, Marathi, Bengali, Gujarati or Punjabi. Only Hindi and English have been heard on real calls.
 
 ## 2. How one case runs
 
@@ -22,16 +22,17 @@ Sources and the official donor rules are in [RESEARCH.md](../RESEARCH.md).
 flowchart TD
     A[Family call<br/>take the request and read it back] --> B[Check the government stock list]
     B --> C[Call blood centres]
-    C -->|Has units| D[Centre holds the units]
+    C -->|Has units| D[Centre holds the units<br/>and says when to collect]
     C -->|None, but can take a donor| E[Save donation times]
     E --> F[Rank donors, then call the best matches]
-    F --> G[Health questions in three steps]
-    G -->|Passes| H[Book a time and give a 4-digit code]
+    F --> G[Blood group and health questions]
+    G -->|Passes| H[Book a time and give a 4-digit PIN]
     G -->|Cannot donate now| F
+    H --> Q[Call the family with the plan]
     H --> I[Follow-up call: are you coming?]
     I -->|No| F
-    I -->|Yes| J[Centre enters the code when the donor arrives]
-    J --> K[Accepted, donated, tested]
+    I -->|Yes| J[Donor arrives and donates<br/>centre enters the PIN to finish]
+    J --> K[Unit is tested]
     K -->|Donor turned away or unit failed| F
     K -->|Unit ready| L[Call the family]
     D --> L
@@ -53,7 +54,7 @@ A case closes in one of three ways:
 
 ```mermaid
 flowchart LR
-    P([Family, centre, donor]) <-->|Phone call| B[Bolna<br/>speech, turn-taking, four agents]
+    P([Family, centre, donor]) <-->|Phone call| B[Bolna<br/>speech, turn-taking, five agents]
     B -->|Tool call with a secret| T[Public tunnel]
     T --> S[server.py<br/>access checks]
     S --> E[engine.py<br/>decides every step]
@@ -82,7 +83,7 @@ flowchart LR
 
 **The loop:** about once a second the engine looks at the facts of each open case and takes the next step. Running it twice does no harm, so the server can restart in the middle of a case.
 
-## 4. The four voice agents
+## 4. The five voice agents
 
 Each call starts with a short brief holding only what that person needs.
 
@@ -90,23 +91,30 @@ Each call starts with a short brief holding only what that person needs.
 |---|---|---|
 | **Intake** | Family | Save and confirm the request, find the hospital, cancel |
 | **Centre** | Blood centre | Record stock, holds, donation times and donor status |
-| **Donor** | Donor | Three health steps, see free times, book, decline |
+| **Donor** | Donor | Own blood group, one health check, see free times, book, decline |
 | **Follow-up** | Donor or family | Confirm, move or cancel a booking; give the family an update |
+| **Reception** | Anyone who calls us | Recognises the caller by number, then does that person's job above |
 
-All four can also hand over to a person (`ask_human`), end a call politely (`stop_for_now`) and stop future calls (`do_not_call`).
+All five can also hand over to a person (`ask_human`), end a call politely (`stop_for_now`) stop future calls (`do_not_call`), and keep a useful detail for later (`remember`).
 
-**Voice setup:** Bolna's Syl transcriber with voice detection, Sarvam's Ritu voice, gpt-5.6-terra. Measurements and open voice problems are in [VOICE_NOTES.md](../VOICE_NOTES.md).
+**When someone calls us:** before the agent speaks, Bolna asks our server who is calling. A family with an open request hears their own news. A booked donor can move or cancel. A new number starts a new request. This needs a phone number on the Bolna account, which we do not have yet.
+
+**Working from context:** each call starts with what that person told us before, their notes and language, and what we last told them. The engine also acts by itself. It calls two centres at once and keeps only the holds it needs. It ranks centres by distance from the hospital, and donors by how reliable they are, then by the trip to the centre. It tells the family if the plan changes, and reminds them before a hold ends.
+
+**Voice setup:** Soniox listens to every language at once, gpt-5.6-terra writes the reply, ElevenLabs v4 Turbo speaks. Measurements and open voice problems are in [VOICE_NOTES.md](../VOICE_NOTES.md).
 
 ## 5. Rules the code enforces
 
 **Nothing counts until it is proven**
 - A request starts only after it is read back and the caller says yes.
 - A centre's answer is saved with the staff member's own words. After the call, anything the transcript does not support is undone or flagged.
-- A donor is marked arrived only with their 4-digit code, or when the centre reports it on a call.
+- A donation counts only with the donor's 4-digit PIN, on the centre page or on a call. The centre's agent does not know the PIN. Five wrong tries lock it until a person checks.
 - Only the centre can say a unit is ready or issued.
 
 **Health questions cannot be skipped**
-- They come in three steps: body and last donation, health today, then the last year. The engine refuses a step that is out of order or arrives too fast to have been asked.
+- The agent asks in any order that suits the conversation, then checks everything once. The engine keeps what it has and names whatever is still missing.
+- The donor says their own blood group. If it differs from our record, the engine asks for it to be checked again, and does not book a mismatch.
+- After the call the transcript is checked for each health topic. A topic that was never raised undoes the check and flags the case. In languages other than English and Hindi, a person is asked to read the call instead.
 - The phone check is only a first filter. The blood centre makes the final decision.
 - We never ask about HIV, hepatitis, pregnancy or sexual history. The centre does that in private.
 
@@ -117,7 +125,7 @@ All four can also hand over to a person (`ask_human`), end a call politely (`sto
 - No one is ever asked for or offered money.
 
 **Privacy and access**
-- Donors are never told the family's name or number, and families are never told the donor's.
+- The family's notes, such as the ward, are never passed to donors or centres. Donors are never told the family's name or number, and families are never told the donor's.
 - Only the tool endpoints (with a secret) and the centre page (with a key) are reachable from the internet. The dashboard is local only.
 - Real calls are off unless the server is started with `--allow-calls`, and each run has a call limit.
 
@@ -127,12 +135,14 @@ All four can also hand over to a person (`ask_human`), end a call politely (`sto
 |---|---|
 | Phone calls, agents, saves during a call | Real |
 | Government stock list, hospital directory, donor rules | Real |
-| Booking, codes, follow-ups, dashboard, centre page | Real |
+| Booking, PINs, follow-ups, dashboard, centre page | Real |
+| Calls from families to us | Built and tested in code. Waiting for a phone number |
+| Hospital and collection steps | Simulated: staff steps are pressed on the centre page |
 | Blood centres and donors | Demo entries. No real centre or stranger has been called |
 
 ## 7. Testing
 
-110 automated tests cover rules, case steps, real-life situations, access, agent setup and replays of real calls. A separate script runs thousands of random journeys where people hang up, change their minds or do not turn up.
+141 automated tests cover rules, case steps, real-life situations, access, agent setup and replays of real calls. A separate script runs thousands of random journeys where people hang up, change their minds or do not turn up.
 
 We have made 14 real test calls, with one team member playing every role.
 
@@ -144,12 +154,12 @@ We have made 14 real test calls, with one team member playing every role.
 | "Sakra" was heard as "Takara" | Search by sound and area, offering the closest two |
 | Donor said they could not come | Worked: the time was freed and a backup called |
 
-One case has run from donor booking to "unit issued" with real donor and family calls and a real code check. Its intake and centre calls were scripted.
+One case has run from donor booking to "unit issued" with real donor and family calls and a real PIN check. Its intake and centre calls were scripted.
 
 ## 8. Known limits
 
 - **Hang-up:** after saying goodbye, the agent waits for the person to speak or for about 20 seconds.
-- **Language:** one English phrase can switch a Hindi call to English.
+- **Language:** Kannada, Tamil, Telugu and the others are set up but not yet tested on a real call.
 - **Stock source:** the e-RaktKosh search is undocumented. We have not confirmed permission for automated use.
 - **Calling rules:** real use needs legal advice on India's automated-call rules.
 - **Scale:** one server, one SQLite file, two calls at a time on the trial account.

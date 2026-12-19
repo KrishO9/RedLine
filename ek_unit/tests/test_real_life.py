@@ -8,8 +8,8 @@ from engine import CHANGED
 def purposes(e): return [k["purpose"] for k in e.q("SELECT purpose FROM calls WHERE status!='cancelled' ORDER BY id")]
 def family_call(e, status="completed"):
     """Reach the moment the family is on the phone hearing a centre is holding a unit."""
-    case(e); run(e, 1); r = {"call_ref": ref(e, "intake")}; e.tool("save_request", {**r, **REQ, "needed_by": soon(e)}); e.tool("choose_hospital", {**r, "hospital_id": 1}); e.tool("confirm_request", r); e.end_call(1, status); run(e, 3)
-    r = {"call_ref": ref(e, "centre")}; e.tool("record_stock", {"they_said": W, **r, "units_available": 1}); e.tool("record_hold", {"they_said": W, **r, "units": 1, "hold_until": soon(e, 5)}); e.end_call(2, status); run(e, 2)
+    case(e); run(e, 1); r = {"call_ref": ref(e, "intake")}; e.tool("save_request", {**r, **REQ, "needed_by": soon(e)}); e.tool("choose_hospital", {**r, "hospital_id": 1}); e.tool("confirm_request", {**r, "blood_group_word": "orange"}); e.end_call(1, status); run(e, 3)
+    r = {"call_ref": ref(e, "centre")}; e.tool("record_stock", {"they_said": W, **r, "units_available": 1}); e.tool("record_hold", {"they_said": W, **r, "units": 1, "collect_from": "now", "hold_until": soon(e, 5)}); e.end_call(2, status); run(e, 2)
     return {"call_ref": ref(e, "followup_family")}
 
 # --- the family
@@ -27,7 +27,7 @@ def test_family_not_reachable_is_flagged():
 def test_deadline_in_the_past_is_refused():
     e = silent(); case(e); run(e, 1); assert not e.tool("save_request", {"call_ref": ref(e, "intake"), **REQ, "needed_by": soon(e, -3)})["ok"]
 def test_no_doctor_request_cannot_be_confirmed():
-    e = silent(); case(e); run(e, 1); r = {"call_ref": ref(e, "intake")}; e.tool("save_request", {**r, **REQ, "has_doctor_request": "no", "needed_by": soon(e)}); e.tool("choose_hospital", {**r, "hospital_id": 1}); assert not e.tool("confirm_request", r)["ok"]
+    e = silent(); case(e); run(e, 1); r = {"call_ref": ref(e, "intake")}; e.tool("save_request", {**r, **REQ, "has_doctor_request": "no", "needed_by": soon(e)}); e.tool("choose_hospital", {**r, "hospital_id": 1}); assert not e.tool("confirm_request", {**r, "blood_group_word": "orange"})["ok"]
 def test_patient_name_is_never_asked_for():
     import tools; assert not any("patient_name" in t[3] for t in tools.TOOLS.values())
 
@@ -36,14 +36,14 @@ def test_centre_withdraws_hold_after_family_was_told():
     e = silent(); r = family_call(e); e.tool("acknowledge_update", r); e.end_call(3, "completed"); assert e.release_hold(1, 1, "staff")["ok"]; run(e, 2)
     assert CHANGED in purposes(e) and "no longer being held" in e.tool("get_case_status", {"call_ref": ref(e, "followup_family")})["say"]
 def test_centre_cannot_hold_more_than_it_has():
-    e = silent(); case(e); run(e, 1); r = {"call_ref": ref(e, "intake")}; e.tool("save_request", {**r, **REQ, "units": 3, "needed_by": soon(e)}); e.tool("choose_hospital", {**r, "hospital_id": 1}); e.tool("confirm_request", r); e.end_call(1, "completed"); run(e, 3)
+    e = silent(); case(e); run(e, 1); r = {"call_ref": ref(e, "intake")}; e.tool("save_request", {**r, **REQ, "units": 3, "needed_by": soon(e)}); e.tool("choose_hospital", {**r, "hospital_id": 1}); e.tool("confirm_request", {**r, "blood_group_word": "orange"}); e.end_call(1, "completed"); run(e, 3)
     r = {"call_ref": ref(e, "centre")}; assert not e.tool("record_hold", {"they_said": W, **r, "units": 1, "hold_until": soon(e, 5)})["ok"]
     e.tool("record_stock", {"they_said": W, **r, "units_available": 1}); assert not e.tool("record_hold", {"they_said": W, **r, "units": 2, "hold_until": soon(e, 5)})["ok"]
 def test_part_held_part_donated():
     e = make(["ok"], ["hold", "slots"]); case(e); run(e, 1); e.x("UPDATE cases SET units=2"); run(e, 12)
     f = e.facts(get(e)); assert (f["held"], f["active"]) == (1, 1)
 def test_slot_too_late_for_testing_warns():
-    e = silent(); case(e); run(e, 1); r = {"call_ref": ref(e, "intake")}; e.tool("save_request", {**r, **REQ, "needed_by": soon(e, 10)}); e.tool("choose_hospital", {**r, "hospital_id": 1}); e.tool("confirm_request", r); e.end_call(1, "completed"); run(e, 3)
+    e = silent(); case(e); run(e, 1); r = {"call_ref": ref(e, "intake")}; e.tool("save_request", {**r, **REQ, "needed_by": soon(e, 10)}); e.tool("choose_hospital", {**r, "hospital_id": 1}); e.tool("confirm_request", {**r, "blood_group_word": "orange"}); e.end_call(1, "completed"); run(e, 3)
     e.tool("record_stock", {"they_said": W, "call_ref": ref(e, "centre"), "units_available": 0}); e.tool("offer_slots", {"they_said": W, "call_ref": ref(e, "centre"), "times": soon(e, 4)}); assert get(e)["late_risk"] and "12 to 24 hours" in get(e)["attention"]
 def test_code_for_another_centre_is_refused_by_phone():
     e = make(["ok"], ["slots", "none"]); case(e); run(e, 6); b = e.one("SELECT * FROM bookings"); e.dialer = lambda e, k, x: e.set("calls", k["id"], status="active")
@@ -105,7 +105,7 @@ def test_stop_ends_the_call_without_redial_or_permanent_block():
 
 # --- real call 3: the centre said only "today", and the agent skipped the stock question and invented 10 AM
 def centre_call(units=1):
-    e = silent(); case(e); run(e, 1); r = {"call_ref": ref(e, "intake")}; e.tool("save_request", {**r, **REQ, "units": units, "needed_by": soon(e)}); e.tool("choose_hospital", {**r, "hospital_id": 1}); e.tool("confirm_request", r); e.end_call(1, "completed"); run(e, 3)
+    e = silent(); case(e); run(e, 1); r = {"call_ref": ref(e, "intake")}; e.tool("save_request", {**r, **REQ, "units": units, "needed_by": soon(e)}); e.tool("choose_hospital", {**r, "hospital_id": 1}); e.tool("confirm_request", {**r, "blood_group_word": "orange"}); e.end_call(1, "completed"); run(e, 3)
     return e, {"call_ref": ref(e, "centre")}
 def test_times_refused_before_the_stock_question():
     e, r = centre_call(); assert "ask if they have it" in e.tool("offer_slots", {**r, "they_said": "at 11", "times": soon(e, 8)})["say"]
@@ -133,7 +133,7 @@ def test_placeholder_name_is_replaced_by_the_real_one():
 
 # --- real calls 11 and 12: a returning donor, then a donor who drops out
 def test_returning_donor_is_asked_if_anything_changed():
-    e = silent(); to_donor(e); r = {"call_ref": ref(e, "donor")}; screen(e, r["call_ref"]); k = e.one("SELECT * FROM calls WHERE role='donor'"); assert "anything has changed" in e.brief(k)["already_known"]
+    e = silent(); to_donor(e); r = {"call_ref": ref(e, "donor")}; screen(e, r["call_ref"]); k = e.one("SELECT * FROM calls WHERE role='donor'"); assert "Ask the other health questions again" in e.brief(k)["already_known"]
 def test_donor_who_is_now_unwell_cannot_book_on_the_old_check():
     e = silent(); to_donor(e); r = {"call_ref": ref(e, "donor")}; screen(e, r["call_ref"]); s = e.tool("get_free_slots", r)["slots"][0]["slot_id"]
     assert not screen(e, r["call_ref"], unwell_now=True)["eligible"]; assert not e.tool("book_slot", {**r, "slot_id": s})["ok"]
@@ -152,20 +152,42 @@ def test_simulated_case_with_the_default_name_reaches_a_booking():  # broke once
 # --- real call 13: the agent asked only age and weight, then invented every health answer
 def phone_donor():
     e = silent(); to_donor(e); e.x("UPDATE calls SET line='phone' WHERE role='donor'"); return e, ref(e, "donor")
-def test_health_steps_cannot_be_skipped():
-    e = silent(); to_donor(e); r = ref(e, "donor"); last = {x: simulate.FIT[x] for x in ("months_since_tattoo_or_piercing", "months_since_surgery_or_tooth_removal", "major_surgery", "recent_infection", "months_since_infection")}
-    assert not e.tool("check_eligibility", {"call_ref": r, "they_said": "31 and 60", **last})["ok"] and not e.tool("book_slot", {"call_ref": r, "slot_id": 1})["ok"]
-def test_health_steps_need_time_for_a_real_answer():
-    e, r = phone_donor(); assert "not asked this yet" in screen(e, r)["say"]
-    def use(n, **a): e.now.t += 8; return e.tool(n, {"call_ref": r, **a})
-    assert simulate.screen(use)["eligible"]
+def test_missing_health_answers_are_asked_for_and_the_rest_is_kept():
+    e = silent(); to_donor(e); r = ref(e, "donor"); x = screen(e, r, weight_kg="unknown", recent_infection="unknown")
+    assert not x["ok"] and x["still_needed"] == ["their weight", "dengue, malaria or typhoid in the last year"] and not e.tool("book_slot", {"call_ref": r, "slot_id": 1})["ok"]
+    x = e.tool("check_eligibility", {"call_ref": r, "they_said": "68, no", "weight_kg": "68", "recent_infection": "none"}); assert x["eligible"] and x["slots"]
+def test_donor_is_asked_their_own_blood_group():  # two real calls never asked it
+    e = silent(); to_donor(e); x = screen(e, ref(e, "donor"), blood_group="unknown"); assert x["still_needed"] == ["their own blood group"]
+    import bolna; assert "Ask their blood group first" in bolna.ROLES["donor"][1]
+def test_donor_with_another_blood_group_is_checked_twice_then_not_booked():
+    e = silent(); to_donor(e); r = ref(e, "donor"); x = screen(e, r, blood_group="A+"); assert not x["ok"] and "Our record" in x["say"]
+    x = screen(e, r, blood_group="A positive"); assert x["eligible"] is False and donors(e) == ["ineligible"] and e.one("SELECT blood_group g FROM people WHERE kind='donor'")["g"] == "A+"
+def test_misheard_donor_blood_group_can_be_corrected():
+    e = silent(); to_donor(e); r = ref(e, "donor"); screen(e, r, blood_group="A+"); assert screen(e, r, blood_group="O+")["eligible"]
 def test_unasked_health_topics_are_flagged_after_the_call():
     e, r = phone_donor()
     def use(n, **a): e.now.t += 8; return e.tool(n, {"call_ref": r, **a})
-    simulate.screen(use); e.end_call(3, "completed", "assistant: your age and your weight?\nuser: 31 and 60"); assert "was not asked about: fever" in get(e)["attention"] and not e.one("SELECT checked FROM case_donors")["checked"]
+    simulate.screen(use); e.end_call(3, "completed", "assistant: your age and your weight?\nuser: 31 and 60"); assert "was not asked about: blood group, fever" in get(e)["attention"] and not e.one("SELECT checked FROM case_donors")["checked"]
 def test_fully_asked_call_is_not_flagged():
     e, r = phone_donor()
     def use(n, **a): e.now.t += 8; return e.tool(n, {"call_ref": r, **a})
-    simulate.screen(use); e.end_call(3, "completed", "assistant: fever or cough? any painkiller?\nuser: no\nassistant: tattoo, surgery, dengue?\nuser: no"); assert "not asked" not in (get(e)["attention"] or "")
+    simulate.screen(use); e.end_call(3, "completed", "assistant: your blood group? fever or cough? any painkiller?\nuser: no\nassistant: tattoo, surgery, dengue?\nuser: no"); assert "not asked" not in (get(e)["attention"] or "")
+def test_kannada_call_is_passed_to_a_person_not_marked_as_skipped():
+    e, r = phone_donor(); screen(e, r); e.end_call(3, "completed", "assistant: ಇವತ್ತು ಜ್ವರ ಅಥವಾ ಕೆಮ್ಮು ಇದೆಯಾ?\nuser: ಇಲ್ಲ, ನಾನು ಚೆನ್ನಾಗಿದ್ದೇನೆ, ನಾಳೆ ಬರ್ತೀನಿ, ಬೆಳಿಗ್ಗೆ ಹತ್ತು ಗಂಟೆಗೆ, ಎಲ್ಲಿಗೆ ಬರಬೇಕು ಅಂತ ಹೇಳಿ, ನನ್ನ ಮನೆ ವೈಟ್‌ಫೀಲ್ಡ್ ಹತ್ತಿರ ಇದೆ")
+    assert "in Kannada" in get(e)["attention"] and e.one("SELECT checked c FROM case_donors")["c"] and "mostly Kannada" in e.one("SELECT text d FROM notes WHERE topic='language'")["d"]
 def test_spoken_times_say_today_and_tomorrow():
     e = make(); t = datetime(2026, 12, 19, 3, 50, tzinfo=IST).timestamp(); e.now.t = t; assert e.say_when(t + 7 * 3600).startswith("today") and e.say_when(t + 31 * 3600).startswith("tomorrow") and e.say_when(t + 72 * 3600).startswith("Tue")
+
+def test_one_phone_can_play_every_role_one_call_at_a_time():
+    """The order of calls in `real_test.sh full`: nothing rings while another call to the same phone is live."""
+    rang = []
+    def dialer(e, k, b):
+        if k["line"] == "phone": assert not e.one("SELECT 1 FROM calls WHERE line='phone' AND status='active'"); rang.append(k["role"])
+        e.set("calls", k["id"], status="active"); simulate.play(e, k, lambda: setattr(e.now, "t", e.now.t + 5))  # people take time to answer
+    e = make(donors=("ok", "ok"), centres=("slots", "none"), max_calls=1); e.dialer = dialer
+    e.x("UPDATE people SET line='phone', phone='+919999999999' WHERE name IN ('C0','D0')"); e.x("UPDATE people SET came=9, asked=9 WHERE name='D0'")
+    e.new_case("Family", "+919999999999", mode="phone"); run(e, 20)
+    assert rang[:3] == ["intake", "centre", "donor"] and sorted(rang[3:]) == ["followup_donor", "followup_family"]
+    b = e.one("SELECT * FROM bookings"); assert b["state"] == "confirmed" and b["donor_id"] == e.one("SELECT id FROM people WHERE name='D0'")["id"]
+    for s in ("arrived", "accepted", "donated", "unit_ready"): assert e.centre_update(b["code"], s, "centre staff")["ok"]
+    run(e, 4); assert rang[-1] == "followup_family" and len(rang) == 6

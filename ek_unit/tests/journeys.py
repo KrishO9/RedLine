@@ -20,14 +20,14 @@ def person(rng):
         r = k["role"]
         if r == "intake":
             use("save_request", blood_group="O+", component=rng.choice(["SDP", "SDP", "RDP"]), units=rng.choice([1, 1, 2, 3]), needed_by=later(rng.choice([5, 20, 40, 90])), contact_name="A", has_doctor_request=rng.choice(["yes"] * 6 + ["no"]))
-            use("find_hospital", name=rng.choice(["Sakra", "Nowhere"]), area="Bellandur"); use("choose_hospital", hospital_id=1) if rng.random() < .9 else use("save_unlisted_hospital", name="Nowhere", area="Bellandur"); use("confirm_request")
+            use("find_hospital", name=rng.choice(["Sakra", "Nowhere"]), area="Bellandur"); use("choose_hospital", hospital_id=1) if rng.random() < .9 else use("save_unlisted_hospital", name="Nowhere", area="Bellandur"); use("confirm_request", blood_group_word=rng.choice(["orange", "orange", "orange", "apple"]))
         elif r == "centre" and k["purpose"] == "stock":
-            if rng.random() < .25: use("record_stock", they_said=W, units_available=rng.choice([1, 2])); use("record_hold", they_said=W, units=1, hold_until=later(rng.choice([1, 6, 30])))
+            if rng.random() < .25: use("record_stock", they_said=W, units_available=rng.choice([1, 2])); use("record_hold", they_said=W, units=1, collect_from=rng.choice(["now", "now", later(2), "unknown"]), hold_until=later(rng.choice([1, 6, 30])))
             else:
                 use("record_stock", they_said=W, units_available=0)
                 if rng.random() < .8: use("offer_slots", they_said=W, times=", ".join(later(h) for h in rng.sample(range(2, 30), 3)))
         elif r == "centre":
-            b = e.one("SELECT * FROM bookings WHERE id=?", k["booking_id"]); use("update_donor_status", they_said=W, code=b["code"], status=rng.choice(["arrived", "no_show", "donated", "unit_ready", "unit_failed", "issued", "turned_away"]))
+            b = e.one("SELECT * FROM bookings WHERE id=?", k["booking_id"]); use("update_donor_status", they_said=W, pin=rng.choice([b["code"], b["code"], "unknown", "0000"]), status=rng.choice(["arrived", "no_show", "donated", "unit_ready", "unit_failed", "issued", "turned_away"]))
         elif r == "donor":
             x = rng.random()
             if x < .1: use("do_not_call", reason="asked")

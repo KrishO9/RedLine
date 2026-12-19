@@ -9,7 +9,7 @@ TOOLS = {
     "component": (S, "SDP for single donor platelets, RDP for random donor platelets, or unknown if the caller only says 'platelets' or 'blood'."),
     "units": (I, "Units needed. Use 0 if not said yet."),
     "needed_by": (S, "Deadline as YYYY-MM-DD HH:MM in 24-hour Indian time." + U),
-    "contact_name": (S, "First name of the caller. Never the patient's name." + U),
+    "contact_name": (S, "First name of the caller, in English letters even if they speak Hindi. Never the patient's name." + U),
     "has_doctor_request": (S, "yes if the doctor has signed a blood request form, no if not." + U)}),
  "find_hospital": (["intake"], "Look up the hospital in the Bengaluru directory as soon as the caller says a hospital name or area.", "Let me find that hospital.", {
     "name": (S, "Hospital name as heard, or 'unknown' if they only gave an area."),
@@ -18,39 +18,38 @@ TOOLS = {
     "hospital_id": (I, "The hospital_id returned by find_hospital.")}),
  "save_unlisted_hospital": (["intake"], "Use only if find_hospital did not find it and the caller has repeated the full name. A person will then check it.", "", {
     "name": (S, "Full hospital name."), "area": (S, "Area or locality.")}),
- "confirm_request": (["intake"], "Call only after you have read every detail back and the caller has said they are all correct.", "One moment, I am saving that.", {}),
+ "confirm_request": (["intake"], "Call only after you have read every detail back and the caller has said they are all correct.", "One moment, I am saving that.", {
+    "blood_group_word": (S, "The word the caller chose when you checked the letter: apple for A, orange for O, ball for B, apple and ball for AB. If you asked 'O as in orange?' and they agreed, that counts: send orange and do not ask again. Never fill it in without asking.")}),
  "record_stock": (["centre"], "Record whether the centre has the exact platelets needed. Only after you asked and they answered that question.", "", {
     "units_available": (I, "Units of this exact group and component available now. 0 only if they said they have none."),
     "they_said": (S, "The exact words the centre staff just said that tell you this, copied in their language. Never your own words or a guess.")}),
  "record_hold": (["centre"], "Record that the centre has clearly agreed to keep units aside.", "", {
     "units": (I, "Units they will hold."),
     "they_said": (S, "The exact words the centre staff just said that tell you this, copied in their language. Never your own words or a guess."),
+    "collect_from": (S, "From when the family can collect it, as YYYY-MM-DD HH:MM in 24-hour Indian time, or now. Ask; never assume."),
     "hold_until": (S, "When the hold ends, as YYYY-MM-DD HH:MM in 24-hour Indian time.")}),
  "offer_slots": (["centre"], "Record the exact clock times at which the centre said it can take a platelet donor. If they only say a day, such as today, ask for the times first. Calling it again in the same call replaces the earlier times.", "", {
     "they_said": (S, "The exact words the centre staff just said with the times, copied in their language. Never your own words or a guess."),
-    "times": (S, "Comma-separated start times, each as YYYY-MM-DD HH:MM in 24-hour Indian time.")}),
+    "times": (S, "Comma-separated start times, each as YYYY-MM-DD HH:MM in 24-hour Indian time. If they give a range such as between 11 and 5, write it as one range: 2026-01-31 11:00 to 2026-01-31 17:00. Never save only the two ends.")}),
  "update_donor_status": (["centre"], "Record what the centre says happened to a donor. Only use what centre staff tell you.", "", {
-    "code": (S, "The donor's four digit booking code."),
+    "pin": (S, "The donor's four digit PIN, exactly as the centre staff read it out. Needed for donated. Use unknown if they have not said it. Never guess."),
     "status": (S, "One of: arrived, accepted, turned_away, no_show, donated, unit_ready, unit_failed, issued."),
     "they_said": (S, "The exact words the centre staff just said that tell you this, copied in their language. Never your own words or a guess.")}),
- "save_donor_body": (["donor"], "Health step 1 of 3. Save age, weight and last donation, only after the donor answered all of them.", "", {
-    "they_said": (S, "The exact words the donor just said in answer to these questions, copied in their language. Never your own words or a guess."),
-    "age": (I, "Age in years."),
-    "weight_kg": (I, "Weight in kilograms."),
-    "days_since_whole_blood": (I, "Days since last whole blood donation. 9999 if never."),
-    "days_since_platelets": (I, "Days since last platelet donation. 9999 if never.")}),
- "save_donor_today": (["donor"], "Health step 2 of 3. Save how they are today and recent medicines, only after the donor answered both.", "", {
-    "they_said": (S, "The exact words the donor just said in answer to these questions, copied in their language. Never your own words or a guess."),
-    "unwell_now": (B, "True if they have fever, cold, cough or feel unwell."),
-    "days_since_painkiller": (I, "Days since last aspirin or painkiller. 9999 if none recently."),
-    "days_since_antibiotic": (I, "Days since last antibiotic dose. 9999 if none recently.")}),
- "check_eligibility": (["donor"], "Health step 3 of 3. After the donor answered about the last year, check everything against the official rules. Never decide this yourself.", "Let me check that.", {
-    "they_said": (S, "The exact words the donor just said in answer to these questions, copied in their language. Never your own words or a guess."),
-    "months_since_tattoo_or_piercing": (I, "Months since a tattoo, piercing or acupuncture. 9999 if none."),
-    "months_since_surgery_or_tooth_removal": (I, "Months since recovering from any surgery or tooth removal. 9999 if none."),
-    "major_surgery": (B, "True only if that surgery was major, with a hospital stay."),
-    "recent_infection": (S, "dengue, malaria, typhoid or none, in the last year."),
-    "months_since_infection": (I, "Months since recovering from it. 9999 if none.")}),
+ "check_eligibility": (["donor"], "Save the donor's health answers and check them against the official rules. Call it once, after you have asked about everything here. It also returns the free times. Never decide eligibility yourself, and never fill in an answer they did not give: send 'unknown' for anything not asked yet.", "Let me check that.", {
+    "they_said": (S, "The donor's own words from their answers, copied in their language. Never your own words or a guess."),
+    "blood_group": (S, "The donor's own blood group as they told you, such as O+. 'not sure' if you asked and they do not know." + U),
+    "age": (S, "Age in years, as a number." + U),
+    "weight_kg": (S, "Weight in kilograms, as a number." + U),
+    "days_since_whole_blood": (S, "Days since they last gave whole blood, as a number. 9999 if never." + U),
+    "days_since_platelets": (S, "Days since they last gave platelets, as a number. 9999 if never." + U),
+    "unwell_now": (S, "yes if they have fever, cold, cough or feel unwell, no if not." + U),
+    "days_since_painkiller": (S, "Days since the last aspirin or painkiller, as a number. 9999 if none recently." + U),
+    "days_since_antibiotic": (S, "Days since the last antibiotic, as a number. 9999 if none recently." + U),
+    "months_since_tattoo_or_piercing": (S, "Months since a tattoo or piercing, as a number. 9999 if none in the last year." + U),
+    "months_since_surgery_or_tooth_removal": (S, "Months since recovering from surgery or tooth removal, as a number. 9999 if none in the last year." + U),
+    "major_surgery": (S, "yes only if that surgery was major, with a hospital stay. no otherwise."),
+    "recent_infection": (S, "dengue, malaria, typhoid or none, in the last year." + U),
+    "months_since_infection": (S, "Months since recovering from it, as a number. 9999 if none.")}),
  "get_free_slots": (["donor", "followup_donor"], "Get the donation times that are still free.", "Let me see the free times.", {}),
  "book_slot": (["donor"], "Book a time after the donor clearly picks it.", "I am booking that now.", {
     "slot_id": (I, "The slot_id returned by get_free_slots.")}),
@@ -66,11 +65,18 @@ TOOLS = {
     "slot_id": (I, "The slot_id returned by get_free_slots.")}),
  "cancel_booking": (["followup_donor"], "The donor says they cannot come.", "", {
     "reason": (S, "Short reason, or 'not given'.")}),
- "get_case_status": (["followup_family"], "Get the latest confirmed status of the family's request.", "", {}),
+ "get_case_status": (["followup_family"], "Get the latest confirmed status of the family's request.", "Let me check the latest.", {}),
  "acknowledge_update": (["followup_family", "followup_donor"], "The person has understood the update you gave them.", "", {}),
  "ask_human": (["intake", "centre", "donor", "followup_donor", "followup_family"],
     "Flag this call for a human coordinator: medical questions, distress, a dispute, a request for a person, or anything you cannot handle.", "", {
     "reason": (S, "One short sentence.")}),
+ "change_request": (["followup_family"], "The family says the number of units or the deadline has changed. Read the change back first and get a yes.", "", {
+    "units": (I, "New number of units, or 0 if unchanged."),
+    "needed_by": (S, "New deadline as YYYY-MM-DD HH:MM in 24-hour Indian time, or unknown if unchanged.")}),
+ "remember": (["intake", "centre", "donor", "followup_donor", "followup_family"],
+    "Keep one useful detail they mentioned that no other tool saves, so nobody asks again on a later call. Use it only for things they bring up themselves.", "", {
+    "topic": (S, "One of: relation, patient_name, patient_age, ward, doctor, language, best_time, callback_number, visit_instructions, travel, worry, other."),
+    "detail": (S, "The detail in a few words.")}),
 }
 
 def for_role(role):
