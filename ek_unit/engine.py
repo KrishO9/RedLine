@@ -1,4 +1,4 @@
-"""Ek Unit case engine. This code decides every next step; voice agents only talk and call the tools below."""
+"""RedLine case engine. This code decides every next step; voice agents only talk and call the tools below."""
 import json, os, random, re, secrets, sqlite3, threading, time
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -127,7 +127,7 @@ class Engine:
     def new_case(self, contact_name, contact_phone, mode="sim", script="family", auto_centre=False):
         with self.tx():
             cid = self.x("INSERT INTO cases(mode,contact_name,contact_phone,contact_script,auto_centre,created) VALUES(?,?,?,?,?,?)", mode, contact_name, contact_phone, script, int(auto_centre), self.now())
-            self.set("cases", cid, code=f"EK-{100 + cid}")
+            self.set("cases", cid, code=f"RL-{100 + cid}")
             self.log(cid, "coordinator", f"Opened a request for {contact_name}")
         return cid
 

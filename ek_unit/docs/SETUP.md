@@ -1,4 +1,4 @@
-# Ek Unit: run it on your computer
+# RedLine: run it on your computer
 
 *How it works: [DESIGN.md](DESIGN.md). Database: [DATABASE.md](DATABASE.md).*
 

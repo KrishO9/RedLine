@@ -25,7 +25,7 @@ def play(e, k, pause):
     script, role = k["script"] or "ok", k["role"]
     pause()
     if script == "noanswer": return e.end_call(k["id"], "no-answer")
-    say("assistant", f"Hello, I am Asha, an AI assistant from Ek Unit. Am I speaking with {k['person_name']}?")
+    say("assistant", f"Hello, I am Asha, an AI assistant from RedLine. Am I speaking with {k['person_name']}?")
     if role == "intake":
         base = dict(blood_group="O positive", component="unknown", units=1, needed_by=iso(e.now() + 36 * 3600), contact_name="Ravi" if k["person_name"] == "Family" else k["person_name"], has_doctor_request="yes")
         say("user", "We need O positive platelets, one unit, by tomorrow night. She is at Sakra, in Bellandur."); use("save_request", **base)

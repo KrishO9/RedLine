@@ -1,4 +1,4 @@
-# Ek Unit
+# RedLine
 Takes a platelet request and follows it until the blood centre confirms the unit was issued.
 
 Run (no calls): `.venv/bin/python server.py`, then open http://localhost:8787

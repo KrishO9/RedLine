@@ -24,7 +24,7 @@ def test_same_family_phone_cannot_open_two_cases(monkeypatch):
     assert [local.post("/api/cases", json=b).status_code for _ in range(2)] == [200, 409]
 def test_real_phone_needs_agreement(): assert local.post("/api/people/1", json={"name": "A", "line": "phone", "phone": "+919999999999"}).status_code == 400
 def test_pages_load_and_state_is_complete():
-    assert "<title>Ek Unit" in local.get("/").text and local.post("/api/cases", json={"name": "Sim"}).status_code == 200
+    assert "<title>RedLine" in local.get("/").text and local.post("/api/cases", json={"name": "Sim"}).status_code == 200
     s = local.get("/api/state").json(); assert {"stock", "centres", "donors", "slots", "bookings", "jobs", "calls", "events"} <= set(s)
 def test_family_that_opted_out_cannot_be_called_by_a_new_case(monkeypatch):
     monkeypatch.setattr(server.ARGS, "allow_calls", True); server.E.x("INSERT INTO cases(contact_phone,state,contact_dnc) VALUES('+918888888888','closed',1)")

@@ -1,4 +1,4 @@
-# Ek Unit: how people get blood in India (researched 19 Dec 2026)
+# RedLine: how people get blood in India (researched 19 Dec 2026)
 
 ## What changes our design
 1. **Stock first, donors second.** A new donation takes 12-24 h to test [1]. A donor called now often cannot help tonight.

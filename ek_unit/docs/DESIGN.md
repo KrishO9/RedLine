@@ -1,8 +1,8 @@
-# Ek Unit: system design
+# RedLine: system design
 
-*As of 19 December 2026. "Ek Unit" is the working name. Database details: [DATABASE.md](DATABASE.md).*
+*As of 19 December 2026. The code lives in the `ek_unit` folder, after the first working name. Database details: [DATABASE.md](DATABASE.md).*
 
-**Ek Unit takes one platelet request by phone and keeps working on it until the blood centre confirms the unit was issued.** Voice agents do the talking. Our own code decides every next step.
+**RedLine takes one platelet request by phone and keeps working on it until the blood centre confirms the unit was issued.** Voice agents do the talking. Our own code decides every next step.
 
 ## 1. The problem
 
@@ -162,4 +162,3 @@ One case has run from donor booking to "unit issued" with real donor and family 
 - [ ] Confirm permission to use the stock data
 - [ ] Give each centre its own login
 - [ ] Decide how long transcripts and health answers are kept
-- [ ] Choose the final name

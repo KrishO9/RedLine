@@ -1,4 +1,4 @@
-# Ek Unit: database map
+# RedLine: database map
 
 *As of 19 December 2026. The schema lives in [`engine.py`](../engine.py) (`SCHEMA`). How the system works: [DESIGN.md](DESIGN.md).*
 
@@ -189,7 +189,7 @@ Times are stored as seconds since 1970 (UTC) and shown in Indian time. Yes/no co
 
 | Column | Meaning |
 |---|---|
-| `id`, `code` | Internal number, and the spoken code such as EK-101 |
+| `id`, `code` | Internal number, and the spoken code such as RL-101 |
 | `mode` | `sim` or `phone`. A simulated case never dials a real phone |
 | `blood_group`, `component`, `units` | What is needed. Component is SDP or RDP |
 | `needed_by` | Deadline |
