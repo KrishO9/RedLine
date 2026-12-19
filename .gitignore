@@ -1,0 +1,12 @@
+.env
+spike/state.json
+auto_anna/state.json
+ek_unit/.venv
+ek_unit/data
+__pycache__
+.pytest_cache
+# private or not code
+ek_unit/plan-for-review.md
+ek_unit/archive
+ek_unit/pitch_deck.html
+.DS_Store

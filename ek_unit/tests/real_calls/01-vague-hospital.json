@@ -1,0 +1,112 @@
+{
+ "why": "The caller only said a hospital in Bellandur. The request must not be confirmed without a real hospital.",
+ "at": 1797629847.759692,
+ "tools": [
+  {
+   "tool": "save_request",
+   "sent": {
+    "blood_group": "unknown",
+    "component": "unknown",
+    "units": 0,
+    "needed_by": "unknown",
+    "hospital": "unknown",
+    "contact_name": "unknown",
+    "has_doctor_request": "unknown"
+   }
+  },
+  {
+   "tool": "save_request",
+   "sent": {
+    "blood_group": "O+",
+    "component": "unknown",
+    "units": 0,
+    "needed_by": "unknown",
+    "hospital": "unknown",
+    "contact_name": "unknown",
+    "has_doctor_request": "unknown"
+   }
+  },
+  {
+   "tool": "save_request",
+   "sent": {
+    "blood_group": "O+",
+    "component": "SDP",
+    "units": 0,
+    "needed_by": "unknown",
+    "hospital": "unknown",
+    "contact_name": "unknown",
+    "has_doctor_request": "unknown"
+   }
+  },
+  {
+   "tool": "save_request",
+   "sent": {
+    "blood_group": "O+",
+    "component": "SDP",
+    "units": 1,
+    "needed_by": "unknown",
+    "hospital": "unknown",
+    "contact_name": "unknown",
+    "has_doctor_request": "unknown"
+   }
+  },
+  {
+   "tool": "save_request",
+   "sent": {
+    "blood_group": "O+",
+    "component": "SDP",
+    "units": 1,
+    "needed_by": "2026-12-20 18:00",
+    "hospital": "unknown",
+    "contact_name": "unknown",
+    "has_doctor_request": "unknown"
+   }
+  },
+  {
+   "tool": "save_request",
+   "sent": {
+    "blood_group": "O+",
+    "component": "SDP",
+    "units": 1,
+    "needed_by": "2026-12-20 18:00",
+    "hospital": "hospital in Bellandur",
+    "contact_name": "unknown",
+    "has_doctor_request": "unknown"
+   }
+  },
+  {
+   "tool": "save_request",
+   "sent": {
+    "blood_group": "O+",
+    "component": "SDP",
+    "units": 1,
+    "needed_by": "2026-12-20 18:00",
+    "hospital": "hospital in Bellandur",
+    "contact_name": "unknown",
+    "has_doctor_request": "yes"
+   }
+  },
+  {
+   "tool": "save_request",
+   "sent": {
+    "blood_group": "O+",
+    "component": "SDP",
+    "units": 1,
+    "needed_by": "2026-12-20 18:00",
+    "hospital": "hospital in Bellandur",
+    "contact_name": "Asha",
+    "has_doctor_request": "yes"
+   }
+  },
+  {
+   "tool": "confirm_request",
+   "sent": {}
+  }
+ ],
+ "expect": {
+  "blood_group": "O+",
+  "component": "SDP",
+  "units": 1,
+  "confirmed": 0
+ }
+}
